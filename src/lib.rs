@@ -295,7 +295,7 @@ async fn downloads_page() -> Html<&'static str> {
     <section class="start-section" aria-labelledby="start-heading">
       <div class="section-heading"><h2 id="start-heading">After downloading</h2><p>What happens next</p></div>
       <div class="steps">
-        <article class="step"><span class="step-number">01 · DOWNLOAD</span><h3>Run Vapor Setup</h3><p>Vapor Setup installs and updates Vapor in its own user-data location. Steam is not required.</p></article>
+        <article class="step"><span class="step-number">01 · DOWNLOAD</span><h3>Run Vapor Setup</h3><p>Choose a folder for Vapor during setup. Vapor keeps its managed apps, tools, sources, build state, and outputs beneath that root. Steam is not required.</p></article>
         <article class="step"><span class="step-number">02 · CHOOSE</span><h3>Pick Player or Developer</h3><p>Player is for using games and content. Developer setup installs the managed tools needed to work on ecosystems.</p></article>
         <article class="step"><span class="step-number">03 · ADD A GAME</span><h3>Connect a local game install</h3><p>Vapor does not distribute Mad Max or Loo Cast game files. You must acquire those products separately; Vapor uses local files and does not upload them.</p></article>
       </div>
@@ -484,6 +484,10 @@ mod tests {
         assert!(!html.contains("text-transform: uppercase"));
         assert!(!html.contains("font-weight: 750"));
         assert!(html.contains("Choose your platform"));
+        assert!(html.contains("Choose a folder for Vapor during setup."));
+        assert!(html
+            .contains("managed apps, tools, sources, build state, and outputs beneath that root"));
+        assert!(!html.contains("user-data location"));
     }
 
     #[tokio::test]
@@ -493,7 +497,11 @@ mod tests {
                 .oneshot(Request::get(path).body(Body::empty()).unwrap())
                 .await
                 .unwrap();
-            assert_eq!(response.status(), axum::http::StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(
+                response.status(),
+                axum::http::StatusCode::NOT_FOUND,
+                "{path}"
+            );
         }
     }
 }
